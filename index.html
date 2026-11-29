@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131c">
+  <meta name="theme-color" content="#10131c" id="theme-color">
   <title>Calculator</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
@@ -13,6 +13,9 @@
     <header class="topbar">
       <div class="brand"><span class="brand-icon" aria-hidden="true">✳</span><span>Calculator</span></div>
       <span class="mode">STANDARD</span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <span aria-hidden="true">☀</span><span class="theme-label">LIGHT</span>
+      </button>
     </header>
 
     <section class="display" aria-live="polite" aria-atomic="true">
@@ -44,6 +47,15 @@
       <button class="key utility sign" data-action="sign" aria-label="Change sign">±</button>
       <button class="key" data-number="0">0</button>
       <button class="key" data-action="decimal" aria-label="Decimal point">.</button>
+    </section>
+    <section class="history" aria-labelledby="history-title">
+      <div class="history-heading">
+        <h2 id="history-title">History</h2>
+        <span class="history-count" id="history-count">0 / 10</span>
+      </div>
+      <ol class="history-list" id="history-list" aria-live="polite">
+        <li class="history-empty">Your calculations will appear here</li>
+      </ol>
     </section>
     <footer>Use your keyboard · Esc to clear</footer>
   </main>
