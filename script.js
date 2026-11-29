@@ -2,6 +2,63 @@
   const display = document.querySelector('#display');
   const expression = document.querySelector('#expression');
   const keypad = document.querySelector('.keypad');
+  const historyList = document.querySelector('#history-list');
+  const historyCount = document.querySelector('#history-count');
+  const themeToggle = document.querySelector('#theme-toggle');
+  const themeColor = document.querySelector('#theme-color');
+
+  const readStorage = (key, fallback) => {
+    try { const value = localStorage.getItem(key); return value === null ? fallback : value; }
+    catch { return fallback; }
+  };
+  const writeStorage = (key, value) => {
+    try { localStorage.setItem(key, value); } catch { /* Storage may be unavailable. */ }
+  };
+  let history = [];
+  try {
+    const savedHistory = JSON.parse(readStorage('calculator-history', '[]'));
+    if (Array.isArray(savedHistory)) history = savedHistory.filter(item => item && typeof item.expression === 'string' && typeof item.result === 'string').slice(0, 10);
+  } catch { history = []; }
+
+  function setTheme(theme) {
+    const light = theme === 'light';
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    themeToggle.setAttribute('aria-label', `Switch to ${light ? 'dark' : 'light'} theme`);
+    themeToggle.title = `Switch to ${light ? 'dark' : 'light'} theme`;
+    themeToggle.querySelector('.theme-label').textContent = light ? 'DARK' : 'LIGHT';
+    themeToggle.querySelector('[aria-hidden="true"]').textContent = light ? '☾' : '☀';
+    themeColor.content = light ? '#eef0fa' : '#10131c';
+    writeStorage('calculator-theme', light ? 'light' : 'dark');
+  }
+
+  function renderHistory() {
+    historyList.replaceChildren();
+    historyCount.textContent = `${history.length} / 10`;
+    if (!history.length) {
+      const empty = document.createElement('li');
+      empty.className = 'history-empty';
+      empty.textContent = 'Your calculations will appear here';
+      historyList.append(empty);
+      return;
+    }
+    history.forEach(item => {
+      const row = document.createElement('li');
+      const expressionText = document.createElement('span');
+      const resultText = document.createElement('span');
+      expressionText.textContent = item.expression;
+      resultText.className = 'history-result';
+      resultText.textContent = item.result;
+      row.append(expressionText, resultText);
+      historyList.append(row);
+    });
+  }
+
+  function recordCalculation(calculation, result) {
+    history.unshift({ expression: calculation, result });
+    history = history.slice(0, 10);
+    writeStorage('calculator-history', JSON.stringify(history));
+    renderHistory();
+  }
 
   let current = '0';
   let stored = null;
@@ -85,8 +142,10 @@
     if (result === null) {
       current = 'Error';
     } else {
-      expression.textContent = `${formatNumber(stored)} ${symbols[operator]} ${formatNumber(right)} =`;
+      const calculation = `${formatNumber(stored)} ${symbols[operator]} ${formatNumber(right)} =`;
+      expression.textContent = calculation;
       current = cleanNumber(result);
+      recordCalculation(calculation, formatNumber(current));
     }
     stored = null;
     operator = null;
@@ -132,6 +191,10 @@
     else if (key.dataset.action) handleAction(key.dataset.action);
   });
 
+  themeToggle.addEventListener('click', () => {
+    setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+  });
+
   document.addEventListener('keydown', (event) => {
     if (/^[0-9]$/.test(event.key)) inputDigit(event.key);
     else if (event.key === '.' || event.key === ',') inputDecimal();
@@ -141,5 +204,7 @@
     else if (event.key === 'Escape') clear();
   });
 
+  setTheme(readStorage('calculator-theme', 'dark'));
+  renderHistory();
   render();
 })();
